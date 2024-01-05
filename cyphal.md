@@ -78,7 +78,7 @@ git submodule update --init --recursive
 
 An example of connection scheme suitable for bench test for Mini v2 node and RL Programmer-Sniffer is shown below:
 
-<img src="assets/connection.png" alt="drawing">
+<img src="https://raw.githubusercontent.com/wiki/RaccoonlabDev/mini_v2_node/assets/connection.png" alt="drawing" width="640">
 
 > You can also use other sniffer and programmers. For details refer to: [Programmer usage](https://docs.raccoonlab.co/guide/programmer_sniffer/programmer.html) and [Sniffer usage](https://docs.raccoonlab.co/guide/programmer_sniffer/sniffer.html#_4-1-cyphal-usage) pages.
 
@@ -104,6 +104,8 @@ Try the command below or use the official yukon/yakut instructions.
 source scripts/init.sh
 ~/Download/Yukon
 ```
+
+<img src="https://raw.githubusercontent.com/wiki/RaccoonlabDev/mini_v2_node/assets/yukon.png" alt="drawing" width="640">
 
 Please, refer to the [Mini node docs](https://docs.raccoonlab.co/guide/can_pwm/can_pwm_cyphal.html).
 It has a detailed steps about how to perform bench testing of the node.
