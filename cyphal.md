@@ -10,6 +10,7 @@
 ## 1.2. Software
 
 You are expected to use the following software:
+- stm32 related: cmake, arm-none-eabi-gcc, stlink,
 - (optional) [STM32CubeMX](https://www.st.com/en/development-tools/stm32cubemx.html) or [STM32CubeIDE](https://www.st.com/en/development-tools/stm32cubeide.html),
 - (recommended) [Yakut CLI](https://github.com/OpenCyphal/yakut),
 - (optional) [Yukon GUI](https://github.com/OpenCyphal-Garage/yukon).
@@ -62,7 +63,7 @@ The result binary will be built in automatically created `build` folder.
 When you run `make cyphal` before actual build process, a few additional source files are automatically generated into `build/src` such as:
 - [build/src/git_software_version.h](build/src/git_software_version.h) that has info about the software version based on latest git tag,
 - [build/src/git_hash.h](build/src/git_hash.h) with info about the current commit,
-- C++ source and header files with parameters array and enums based on all associated yaml files with registers (you can find generated files in the same folder: [build/src](build/src)),
+- [params.cpp](build/src/params.cpp) and [params.hpp](build/src/params.hpp) - C++ source and header files with parameters array and enums based on all associated yaml files with registers (you can find generated files in the same folder: [build/src](build/src)),
 - [Src/cyphal_application/README.md](Src/cyphal_application/README.md) with info about the supported interface and not port-related registers.
 
 
