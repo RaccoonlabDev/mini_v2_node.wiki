@@ -1,32 +1,37 @@
 > The DroneCAN application depends on private repositories! It is not ready for use yet!
 
-# 1. Prerequisites
+# 1. Hardware requirements
 
-## 1.1. Hardware
+The following hardware are required:
 
-- [Mini v2 or Micro node](https://docs.raccoonlab.co/guide/can_pwm/),
-- STM32 programmer and CAN-sniffer (for example [RL sniffer and programmer](https://docs.raccoonlab.co/guide/programmer_sniffer/)).
+| № | Required device | Example | Image |
+|-|-|-|-|
+| 1 | Target device | [Mini v2 or Micro node](https://docs.raccoonlab.co/guide/can_pwm/) | <img src="https://docs.raccoonlab.co/assets/img/view_top.6b0ef99e.png" alt="drawing" width="150"> |
+| 2 | Programmer, CAN-sniffer | [RL sniffer and programmer](https://docs.raccoonlab.co/guide/programmer_sniffer/) | <img src="https://docs.raccoonlab.co/assets/img/view-top.504299a8.png" alt="drawing" width="150"> |
 
 > Actually the repository can be suitable for any RaccoonLab nodes with HW version v2 (it basically means a stm32f103 board with a few specific design rules), but it is primarily intended for RaccoonLab Mini v2 node.
 
-## 1.2. Software
+# 2. Software requirements
 
 You are expected to use the following software:
 - stm32 related: cmake, arm-none-eabi-gcc, stlink,
 - (optional) [STM32CubeMX](https://www.st.com/en/development-tools/stm32cubemx.html) or [STM32CubeIDE](https://www.st.com/en/development-tools/stm32cubeide.html),
 - [gui_tool](https://dronecan.github.io/GUI_Tool/Overview/).
 
-# 2. Design notes
+# 3. Design notes
 
-## 2.1. Submodules
+## 3.1. Dependencies
 
-The project has a few dependencies which are attached to the repository as submodules. They are:
+The project depends on a few libraries which are attached to the repository as submodules. The dependency graph can be illustrated as shown below:
 
+<img src="assets/dronecan_application.svg" alt="drawing">
+
+A few notes:
 - [Libs/stm32-cube-project](https://github.com/RaccoonLabHardware/mini_v2_ioc) is a project generated with the STM32CubeMX. It is based on .ioc file corresponded to the default firmware of the Mini v2 node. You may only need to change it if you want to use an a different peripheral configuration.
 - [Src/libparams](https://github.com/PonomarevDA/libparams) is a simple library with ROM driver implementation that allows to store configuration parameters in persistent memory.
 - [Libs/dronecan_application](https://github.com/PonomarevDA/dronecan_application) is a C library that brings up the [DroneCAN libcanard](https://github.com/dronecan/libcanard), platform specific drivers and serialization together to build a minimal DroneCAN application.
 
-## 2.2. Makefile
+## 3.2. Makefile
 
 The project is based on the CMake build system, but it is suggested to interract with [Makefile](Makefile). This is just a wrapper under CMake, useful for its autocompletion.
 
@@ -50,7 +55,7 @@ make dronecan upload
 
 The result binary will be built in automatically created `build` folder.
 
-## 2.3. Pre-build step
+## 3.3. Pre-build step
 
 When you run `make dronecan` before actual build process, a few additional source files are automatically generated into `build/src` such as:
 - [build/src/git_software_version.h](build/src/git_software_version.h) that has info about the software version based on latest git tag,
@@ -58,7 +63,7 @@ When you run `make dronecan` before actual build process, a few additional sourc
 - [params.cpp](build/src/params.cpp) and [params.hpp](build/src/params.hpp) - C++ source and header files with parameters array and enums based on all associated yaml files with registers (you can find generated files in the same folder: [build/src](build/src)),
 - [Src/dronecan_application/README.md](Src/dronecan_application/README.md) with info about the supported interface and not port-related registers.
 
-## 2.4. STM32 Periphery
+## 3.4. STM32 Periphery
 
 The periphery initialization is done in main() function of [Libs/stm32-cube-project/Core/Src/main.c](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/Core/Src/main.c) file. This file as well as all peripheral related drivers are pre-generated based on the configuratation .ioc file called [project.ioc](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/can_pwm_v2.ioc). If you want to use a different peripheral configuration, you should update the .ioc with STM32CubeIDE or STM32CubeMX and regenerate the project.
 
@@ -67,13 +72,13 @@ The periphery drivers are divided into 2 groups:
 - actual implementation in source files in [Src/platform] folder
 Depending in which mode you are building the application (SITL ubuntu or stm32f103) it uses different implementations.
 
-## 2.5. Application entry point
+## 3.5. Application entry point
 
 After the peripheral initialization the application goes to the `application_entry_point()` in [Src/dronecan_application/application.cpp](Src/dronecan_application/application.cpp). It is assumed that a user will provide a custom application here.
 
-# 3. Running SITL mode
+# 4. Running SITL mode
 
-**3.1. Clone the repo with submodules**
+**4.1. Clone the repo with submodules**
 
 ```bash
 git clone https://github.com/RaccoonlabDev/mini_v2_node --recursive
@@ -81,22 +86,21 @@ cd mini_v2_node
 git submodule update --init --recursive
 ```
 
-**3.2. Build the project and upload the firmware**
+**4.2. Build the project and upload the firmware**
 
 ```bash
 make sitl_dronecan run
 ```
 
-**3.3. Setup the environment and run gui_tool**
+**4.3. Setup the environment and run gui_tool**
 
 ```bash
 dronecan_gui_tool
 ```
 
+# 5. Building and uploading the provided application
 
-# 4. Building and uploading the provided application
-
-## 4.1. Clone the repo with submodules
+## 5.1. Clone the repo with submodules
 
 ```bash
 git clone https://github.com/RaccoonlabDev/mini_v2_node --recursive
@@ -104,7 +108,7 @@ cd mini_v2_node
 git submodule update --init --recursive
 ```
 
-## 4.2. Connect Sniffer and Programmer to Mini v2 node
+## 5.2. Connect Sniffer and Programmer to Mini v2 node
 
 An example of connection scheme suitable for bench test for Mini v2 node and RL Programmer-Sniffer is shown below:
 
@@ -112,24 +116,24 @@ An example of connection scheme suitable for bench test for Mini v2 node and RL 
 
 > You can also use other sniffer and programmers. For details refer to: [Programmer usage](https://docs.raccoonlab.co/guide/programmer_sniffer/programmer.html) and [Sniffer usage](https://docs.raccoonlab.co/guide/programmer_sniffer/sniffer.html) pages.
 
-## 4.3. Build the project and upload the firmware
+## 5.3. Build the project and upload the firmware
 
 ```bash
 make dronecan upload
 ```
 
-## 4.4. Run gui_tool
+## 5.4. Run gui_tool
 
 Run gui_tool.
 
 Please, refer to the [Mini node docs](https://docs.raccoonlab.co/guide/can_pwm/can_pwm_dronecan.html).
 It has a detailed steps about how to perform bench testing of the node.
 
-# 5. Customizing the application
+# 6. Customizing the application
 
 > The following steps assume that you are already successful with the default application provided in this repository and want to customize it.
 
-## 5.1. Make a template or fork
+## 6.1. Make a template or fork
 
 Make a template or fork of the repository. Then clone it. Don't forget about the submodules.
 
@@ -141,7 +145,7 @@ git submodule update --init --recursive
 
 > Here, instead of RaccoonlabDev you should type the name of your org or profile.
 
-## 5.2. (optional) Modify the repo
+## 6.2. (optional) Modify the repo
 
 Remove everything related to Cyphal and add dronecan_application submodule:
 
@@ -153,7 +157,7 @@ git submodule add -f git@github.com:PonomarevDA/dronecan_application.git Libs/Dr
 cd Libs/Dronecan && git checkout v0.3.1 && cd ../..
 ```
 
-## 5.3. Modify periphery config
+## 6.3. Modify periphery config
 
 Mini v2 node has 6 user's pins. By default 4 of them are configured as PWM and 2 of them as UART RX. The pinout configuration is shown on the image below:
 
@@ -165,14 +169,14 @@ If you want to use a custom periphery configuration, update the [Libs/stm32-cube
 
 Since [Libs/stm32-cube-project](Libs/stm32-cube-project) is submodule, you can either use your own submodule (make a fork or template [RaccoonLabHardware/mini-v2-software](https://github.com/RaccoonLabHardware/mini-v2-software)) or just remove the submodule and include the source code in the root repository.
 
-## 5.4. Modify the application
+## 6.4. Modify the application
 
 The main application is started in [Src/dronecan_application/application.cpp](Src/dronecan_application/application.cpp).
 By default it just blinks the RGB LED, subscribes to the setpoint topic to control PWM1 and publishes a feedback with the latest applied setpoint.
 
 > Note, that the application is as simple as possible: it controls only a single PWM and doesn't have safety features like TTL, but you are free to extend it as you want.
 
-## 5.5. Add custom DroneCAN publisher
+## 6.5. Add custom DroneCAN publisher
 
 1. Include a header file, for example:
 
@@ -194,11 +198,11 @@ dronecan_equipment_battery_info_publish(&battery_info, &transfer_id);
 transfer_id++;
 ```
 
-## 5.6. Add custom DroneCAN subscriber
+## 6.6. Add custom DroneCAN subscriber
 
 > in process
 
-## 5.7. Add custom paramters
+## 6.7. Add custom paramters
 
 > This section is in progress. Please, check examples or libparams for the details.
 
@@ -206,7 +210,7 @@ When you add your custom module, don't forget to add source file and path to the
 
 You can also easily create custom Integer and String registers. An example is shown in [Src/dronecan_application/params.yaml](Src/dronecan_application/params.yaml).
 
-## 5.8. Build and upload
+## 6.8. Build and upload
 
 ```bash
 make dronecan upload
