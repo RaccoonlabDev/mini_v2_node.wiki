@@ -30,13 +30,23 @@ The project has a few dependencies which are attached to the repository as submo
 
 The project is based on the CMake build system, but it is suggested to interract with [Makefile](Makefile). This is just a wrapper under CMake, useful for its autocompletion.
 
+Check [Makefile](Makefile) for additional commands and details.
+
+The main commads are following:
+
+**1. Build an exacutable and run in SITL mode**
+
+```bash
+make sitl_dronecan run
+```
+
+**2. Build and upload a binary**
+
 To build a binary and upload it to the target, you can type:
 
 ```bash
 make dronecan upload
 ```
-
-Check [Makefile](Makefile) for additional commands and details.
 
 The result binary will be built in automatically created `build` folder.
 
@@ -52,13 +62,18 @@ When you run `make dronecan` before actual build process, a few additional sourc
 
 The periphery initialization is done in main() function of [Libs/stm32-cube-project/Core/Src/main.c](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/Core/Src/main.c) file. This file as well as all peripheral related drivers are pre-generated based on the configuratation .ioc file called [project.ioc](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/can_pwm_v2.ioc). If you want to use a different peripheral configuration, you should update the .ioc with STM32CubeIDE or STM32CubeMX and regenerate the project.
 
+The periphery drivers are divided into 2 groups:
+- interface represented by header files in [Src/periphery] folder,
+- actual implementation in source files in [Src/platform] folder
+Depending in which mode you are building the application (SITL ubuntu or stm32f103) it uses different implementations.
+
 ## 2.5. Application entry point
 
 After the peripheral initialization the application goes to the `application_entry_point()` in [Src/dronecan_application/application.cpp](Src/dronecan_application/application.cpp). It is assumed that a user will provide a custom application here.
 
-# 3. Running the provided application
+# 3. Running SITL mode
 
-## 3.1. Clone the repo with submodules
+**3.1. Clone the repo with submodules**
 
 ```bash
 git clone https://github.com/RaccoonlabDev/mini_v2_node --recursive
@@ -66,7 +81,30 @@ cd mini_v2_node
 git submodule update --init --recursive
 ```
 
-## 3.2. Connect Sniffer and Programmer to Mini v2 node
+**3.2. Build the project and upload the firmware**
+
+```bash
+make sitl_dronecan run
+```
+
+**3.3. Setup the environment and run gui_tool**
+
+```bash
+dronecan_gui_tool
+```
+
+
+# 4. Building and uploading the provided application
+
+## 4.1. Clone the repo with submodules
+
+```bash
+git clone https://github.com/RaccoonlabDev/mini_v2_node --recursive
+cd mini_v2_node
+git submodule update --init --recursive
+```
+
+## 4.2. Connect Sniffer and Programmer to Mini v2 node
 
 An example of connection scheme suitable for bench test for Mini v2 node and RL Programmer-Sniffer is shown below:
 
@@ -74,24 +112,24 @@ An example of connection scheme suitable for bench test for Mini v2 node and RL 
 
 > You can also use other sniffer and programmers. For details refer to: [Programmer usage](https://docs.raccoonlab.co/guide/programmer_sniffer/programmer.html) and [Sniffer usage](https://docs.raccoonlab.co/guide/programmer_sniffer/sniffer.html) pages.
 
-## 3.3. Build the project and upload the firmware
+## 4.3. Build the project and upload the firmware
 
 ```bash
 make dronecan upload
 ```
 
-## 3.4. Run gui_tool
+## 4.4. Run gui_tool
 
 Run gui_tool.
 
 Please, refer to the [Mini node docs](https://docs.raccoonlab.co/guide/can_pwm/can_pwm_dronecan.html).
 It has a detailed steps about how to perform bench testing of the node.
 
-# 4. Customizing the application
+# 5. Customizing the application
 
 > The following steps assume that you are already successful with the default application provided in this repository and want to customize it.
 
-## 4.1. Make a template or fork
+## 5.1. Make a template or fork
 
 Make a template or fork of the repository. Then clone it. Don't forget about the submodules.
 
@@ -103,7 +141,19 @@ git submodule update --init --recursive
 
 > Here, instead of RaccoonlabDev you should type the name of your org or profile.
 
-## 4.2. Modify periphery config
+## 5.2. (optional) Modify the repo
+
+Remove everything related to Cyphal and add dronecan_application submodule:
+
+```bash
+rm .github/workflows/cyphal.yml
+rm -rf Src/cyphal_application
+git rm Libs/Cyphal
+git submodule add -f git@github.com:PonomarevDA/dronecan_application.git Libs/Dronecan
+cd Libs/Dronecan && git checkout v0.3.1 && cd ../..
+```
+
+## 5.3. Modify periphery config
 
 Mini v2 node has 6 user's pins. By default 4 of them are configured as PWM and 2 of them as UART RX. The pinout configuration is shown on the image below:
 
@@ -115,22 +165,40 @@ If you want to use a custom periphery configuration, update the [Libs/stm32-cube
 
 Since [Libs/stm32-cube-project](Libs/stm32-cube-project) is submodule, you can either use your own submodule (make a fork or template [RaccoonLabHardware/mini-v2-software](https://github.com/RaccoonLabHardware/mini-v2-software)) or just remove the submodule and include the source code in the root repository.
 
-## 4.3. Modify the application
+## 5.4. Modify the application
 
 The main application is started in [Src/dronecan_application/application.cpp](Src/dronecan_application/application.cpp).
 By default it just blinks the RGB LED, subscribes to the setpoint topic to control PWM1 and publishes a feedback with the latest applied setpoint.
 
 > Note, that the application is as simple as possible: it controls only a single PWM and doesn't have safety features like TTL, but you are free to extend it as you want.
 
-## 4.4. Add custom DroneCAN publisher
+## 5.5. Add custom DroneCAN publisher
+
+1. Include a header file, for example:
+
+```c++
+#include "uavcan/equipment/power/BatteryInfo.h"
+```
+
+2. Create a message and trasnfer id, for example:
+
+```c++
+BatteryInfo_t battery_info{};
+static uint8_t transfer_id = 0;
+```
+
+3. Publish a message and increase the `transfer_id`, for example:
+
+```c++
+dronecan_equipment_battery_info_publish(&battery_info, &transfer_id);
+transfer_id++;
+```
+
+## 5.6. Add custom DroneCAN subscriber
 
 > in process
 
-## 4.5. Add custom DroneCAN subscriber
-
-> in process
-
-## 4.6. Add custom paramters
+## 5.7. Add custom paramters
 
 > This section is in progress. Please, check examples or libparams for the details.
 
@@ -138,7 +206,7 @@ When you add your custom module, don't forget to add source file and path to the
 
 You can also easily create custom Integer and String registers. An example is shown in [Src/dronecan_application/params.yaml](Src/dronecan_application/params.yaml).
 
-## 4.6. Build and upload
+## 5.8. Build and upload
 
 ```bash
 make dronecan upload

@@ -56,6 +56,7 @@ To build a binary and upload it to the target, you can type:
 ```bash
 make cyphal upload
 ```
+
 The result binary will be built in automatically created `build` folder.
 
 ## 2.3. Pre-build step
@@ -66,19 +67,22 @@ When you run `make cyphal` before actual build process, a few additional source 
 - [params.cpp](build/src/params.cpp) and [params.hpp](build/src/params.hpp) - C++ source and header files with parameters array and enums based on all associated yaml files with registers (you can find generated files in the same folder: [build/src](build/src)),
 - [Src/cyphal_application/README.md](Src/cyphal_application/README.md) with info about the supported interface and not port-related registers.
 
-
 ## 2.4. STM32 Periphery
 
 The periphery initialization is done in main() function of [Libs/stm32-cube-project/Core/Src/main.c](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/Core/Src/main.c) file. This file as well as all peripheral related drivers are pre-generated based on the configuratation .ioc file called [project.ioc](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/can_pwm_v2.ioc). If you want to use a different peripheral configuration, you should update the .ioc with STM32CubeIDE or STM32CubeMX and regenerate the project.
+
+The periphery drivers are divided into 2 groups:
+- interface represented by header files in [Src/periphery] folder,
+- actual implementation in source files in [Src/platform] folder
+Depending in which mode you are building the application (SITL ubuntu or stm32f103) it uses different implementations.
 
 ## 2.5. Application entry point
 
 After the peripheral initialization the application goes to the `application_entry_point()` in [Src/cyphal_application/application.cpp](Src/cyphal_application/application.cpp). It is assumed that a user will provide a custom application here.
 
-
 # 3. Running SITL mode
 
-## 3.1. Clone the repo with submodules
+**3.1. Clone the repo with submodules**
 
 ```bash
 git clone https://github.com/RaccoonlabDev/mini_v2_node --recursive
@@ -86,14 +90,14 @@ cd mini_v2_node
 git submodule update --init --recursive
 ```
 
-## 3.2. Build the project and upload the firmware
+**3.2. Build the project and upload the firmware**
 
 ```bash
 make generate_dsdl  # call once before the first build
 make sitl_cyphal run
 ```
 
-## 3.3. Setup the environment and run Yukon
+**3.3. Setup the environment and run Yukon**
 
 Try the command below or use the official yukon/yakut instructions.
 
@@ -104,7 +108,7 @@ source scripts/init.sh
 
 <img src="https://raw.githubusercontent.com/wiki/RaccoonlabDev/mini_v2_node/assets/yukon.png" alt="drawing" width="640">
 
-# 4. Running the provided application
+# 4. Building and uploading the provided application
 
 ## 4.1. Clone the repo with submodules
 
