@@ -24,7 +24,7 @@ You are expected to use the following software:
 
 The project depends on a few libraries which are attached to the repository as submodules. The dependency graph can be illustrated as shown below:
 
-<img src="assets/dronecan_application.svg" alt="drawing">
+<img src="assets/dronecan.svg" alt="drawing">
 
 A few notes:
 - [Libs/stm32-cube-project](https://github.com/RaccoonLabHardware/mini_v2_ioc) is a project generated with the STM32CubeMX. It is based on .ioc file corresponded to the default firmware of the Mini v2 node. You may only need to change it if you want to use an a different peripheral configuration.
