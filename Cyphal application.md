@@ -19,7 +19,7 @@ You are expected to use the following software:
 
 # 3. Design notes
 
-## 3.1. Dependencies
+## 3.1. Structure and dependencies
 
 The project depends on a few libraries which are attached to the repository as submodules. The dependency graph can be illustrated as shown below:
 
@@ -72,16 +72,37 @@ When you run `make cyphal` before actual build process, a few additional source 
 - [params.cpp](build/src/params.cpp) and [params.hpp](build/src/params.hpp) - C++ source and header files with parameters array and enums based on all associated yaml files with registers (you can find generated files in the same folder: [build/src](build/src)),
 - [Src/cyphal_application/README.md](Src/cyphal_application/README.md) with info about the supported interface and not port-related registers.
 
-## 3.4. STM32 Periphery
+## 3.4. Periphery
 
-The periphery initialization is done in main() function of [Libs/stm32-cube-project/Core/Src/main.c](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/Core/Src/main.c) file. This file as well as all peripheral related drivers are pre-generated based on the configuratation .ioc file called [project.ioc](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/can_pwm_v2.ioc). If you want to use a different peripheral configuration, you should update the .ioc with STM32CubeIDE or STM32CubeMX and regenerate the project.
+The periphery drivers are divided into 2 groups.
 
-The periphery drivers are divided into 2 groups:
-- interface represented by header files in [Src/periphery] folder,
-- actual implementation in source files in [Src/platform] folder
-Depending in which mode you are building the application (SITL ubuntu or stm32f103) it uses different implementations.
+The drivers interfaces are represented by classes defined in header files in `Src/periphery` folder as shown below:
 
-## 3.5. Application entry point
+<img src="assets/periphery.png" alt="drawing">
+
+An actual implementation toy can find in source files in [Src/platform] folder. Depending in which mode you are building the application (SITL ubuntu or stm32f103) and the board type (mini v2 or a custom one) it uses different implementations:
+- stm32 implementations depend on STM32CubeMX generated HAL drivers (though it is not required and you can write your optimized implementation),
+- Ubuntu drivers implementations usually are just a mock drivers.
+
+## 3.5. Modules
+
+A module is a specific independant unit of an application functionality. It can be implemented in a different way, for example as RTOS task. But let's keep it baremetal for a while because typically (but not always) a Cyphal/DroneCAN application is simple and resource limited.
+
+An example of modules for a minimal CAN-PWM application is shown below:
+
+<img src="assets/cyphal_modules.png" alt="drawing">
+
+Typically, we recommend having at least CircuitStatus module that is responsible for internal status measurements including:
+- 5V (after DC-DC),
+- Vin (before DC-DC),
+- STM32 internal temperature,
+- Hardware version (from ADC_VERSION).
+
+Some boards can have a current sensor and external temperature sensor or other ADC sensors.
+
+Each module is expected to have a yaml file with his parameters.
+
+## 3.6. Application entry point
 
 After the peripheral initialization the application goes to the `application_entry_point()` in [Src/cyphal_application/application.cpp](Src/cyphal_application/application.cpp). It is assumed that a user will provide a custom application here.
 
@@ -102,16 +123,7 @@ make generate_dsdl  # call once before the first build
 make sitl_cyphal run
 ```
 
-**4.3. Setup the environment and run Yukon**
-
-Try the command below or use the official yukon/yakut instructions.
-
-```bash
-source scripts/init.sh
-~/Download/Yukon
-```
-
-<img src="https://raw.githubusercontent.com/wiki/RaccoonlabDev/mini_v2_node/assets/yukon.png" alt="drawing" width="640">
+**4.3. Setup the environment and run Yukon/Yukon**
 
 # 5. Building and uploading the provided application
 
@@ -145,9 +157,18 @@ As a short form, you can build and upload the firmware with a single command:
 make cyphal upload
 ```
 
-## 5.4. Setup the environment and run Yukon
+## 5.4. Try Yakut
 
-Try the command below or use the official yukon/yakut instructions.
+Yakut is well-supported cli tool to interract with a Cyphal node.
+
+<img src="https://raw.githubusercontent.com/wiki/RaccoonlabDev/mini_v2_node/assets/yakut.png" alt="drawing" width="640">
+
+
+## 5.5. Try Yukon
+
+Using Yukon you can visualize the node info and interface.
+
+Configure the Yukon related environment variables using the command below (or use the official yukon/yakut instructions).
 
 ```bash
 source scripts/init.sh
@@ -155,6 +176,16 @@ source scripts/init.sh
 ```
 
 <img src="https://raw.githubusercontent.com/wiki/RaccoonlabDev/mini_v2_node/assets/yukon.png" alt="drawing" width="640">
+
+A few comments:
+- Blue window has the node info,
+- Green topics (port id: 7510, 7509, 2001) is what the node publish,
+- Red topics (port id = 2000) is what the node subscribes on,
+- Grey topics (435, 430, 385, 384) is related to RPC-services. The node can respond on node.ExecuteCommand, node.GetInfo, register.List and register.Access.
+
+You can subscribe on topics by clicking on the related topics. Let's subscribe on CircuitStatus.
+
+<img src="https://raw.githubusercontent.com/wiki/RaccoonlabDev/mini_v2_node/assets/yukon_circuit_status.png" alt="drawing" width="640">
 
 Please, refer to the [Mini node docs](https://docs.raccoonlab.co/guide/can_pwm/can_pwm_cyphal.html).
 It has a detailed steps about how to perform bench testing of the node.

@@ -20,7 +20,7 @@ You are expected to use the following software:
 
 # 3. Design notes
 
-## 3.1. Dependencies
+## 3.1. Structure and dependencies
 
 The project depends on a few libraries which are attached to the repository as submodules. The dependency graph can be illustrated as shown below:
 
@@ -63,16 +63,39 @@ When you run `make dronecan` before actual build process, a few additional sourc
 - [params.cpp](build/src/params.cpp) and [params.hpp](build/src/params.hpp) - C++ source and header files with parameters array and enums based on all associated yaml files with registers (you can find generated files in the same folder: [build/src](build/src)),
 - [Src/dronecan_application/README.md](Src/dronecan_application/README.md) with info about the supported interface and not port-related registers.
 
-## 3.4. STM32 Periphery
+## 3.4. Periphery
 
 The periphery initialization is done in main() function of [Libs/stm32-cube-project/Core/Src/main.c](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/Core/Src/main.c) file. This file as well as all peripheral related drivers are pre-generated based on the configuratation .ioc file called [project.ioc](https://github.com/RaccoonLabHardware/mini-v2-software/blob/main/can_pwm_v2.ioc). If you want to use a different peripheral configuration, you should update the .ioc with STM32CubeIDE or STM32CubeMX and regenerate the project.
 
-The periphery drivers are divided into 2 groups:
-- interface represented by header files in [Src/periphery] folder,
-- actual implementation in source files in [Src/platform] folder
-Depending in which mode you are building the application (SITL ubuntu or stm32f103) it uses different implementations.
+The periphery drivers are divided into 2 groups.
 
-## 3.5. Application entry point
+The drivers interfaces are represented by classes defined in header files in [Src/periphery] folder as shown below:
+
+<img src="assets/periphery.png" alt="drawing">
+
+An actual implementation toy can find in source files in [Src/platform] folder. Depending in which mode you are building the application (SITL ubuntu or stm32f103) and the board type (mini v2 or a custom one) it uses different implementations:
+- stm32 implementations depend on STM32CubeMX generated HAL drivers (though it is not required and you can write your optimized implementation),
+- Ubuntu drivers implementations usually are just a mock drivers.
+
+## 3.5. Modules
+
+A module is a specific independant unit of an application functionality. It can be implemented in a different way, for example as RTOS task. But let's keep it baremetal for a while because typically (but not always) a Cyphal/DroneCAN application is simple and resource limited.
+
+An example of modules for a minimal CAN-PWM application is shown below:
+
+<img src="assets/cyphal_modules.png" alt="drawing">
+
+Typically, we recommend having at least CircuitStatus module that is responsible for internal status measurements including:
+- 5V (after DC-DC),
+- Vin (before DC-DC),
+- STM32 internal temperature,
+- Hardware version (from ADC_VERSION).
+
+Some boards can have a current sensor and external temperature sensor or other ADC sensors.
+
+Each module is expected to have a yaml file with his parameters.
+
+## 3.6. Application entry point
 
 After the peripheral initialization the application goes to the `application_entry_point()` in [Src/dronecan_application/application.cpp](Src/dronecan_application/application.cpp). It is assumed that a user will provide a custom application here.
 
@@ -147,15 +170,21 @@ git submodule update --init --recursive
 
 ## 6.2. (optional) Modify the repo
 
-Remove everything related to Cyphal and add dronecan_application submodule:
+1. Remove everything related to Cyphal:
 
 ```bash
 rm .github/workflows/cyphal.yml
 rm -rf Src/cyphal_application
 git rm Libs/Cyphal
-git submodule add -f git@github.com:PonomarevDA/dronecan_application.git Libs/Dronecan
-cd Libs/Dronecan && git checkout v0.3.1 && cd ../..
 ```
+
+2. Add dronecan_application submodule:
+
+```bash
+git submodule add -f git@github.com:PonomarevDA/dronecan_application.git Libs/Dronecan
+```
+
+3. Update README.md with description of your application
 
 ## 6.3. Modify periphery config
 
@@ -181,6 +210,7 @@ By default it just blinks the RGB LED, subscribes to the setpoint topic to contr
 1. Include a header file, for example:
 
 ```c++
+#include "dronecan.h"
 #include "uavcan/equipment/power/BatteryInfo.h"
 ```
 
@@ -200,9 +230,27 @@ transfer_id++;
 
 ## 6.6. Add custom DroneCAN subscriber
 
-> in process
+```c++
+#include "dronecan.h"
+#include "uavcan/equipment/indication/LightsCommand.h"
 
-## 6.7. Add custom paramters
+void callback(CanardRxTransfer* transfer) {
+    LightsCommand_t lights_command;
+    int8_t res = dronecan_equipment_indication_lights_command_deserialize(transfer, &lights_command);
+    if (res < 0) {
+        // handle error
+    }
+
+    // do something with the received command
+}
+
+// Somewhere on the initialization step:
+if (uavcanSubscribe(UAVCAN_EQUIPMENT_INDICATION_LIGHTS_COMMAND, callback) < 0) {
+    // handle error
+}
+```
+
+## 6.7. Add custom parameters
 
 > This section is in progress. Please, check examples or libparams for the details.
 
