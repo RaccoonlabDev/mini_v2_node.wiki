@@ -79,7 +79,7 @@ An actual implementation toy can find in source files in [Src/platform] folder. 
 
 ## 3.5. Modules
 
-A module is a specific independant unit of an application functionality. It can be implemented in a different way, for example as RTOS task. But let's keep it baremetal for a while because typically (but not always) a Cyphal/DroneCAN application is simple and resource limited.
+A module is a specific independent unit of an application functionality. It can be implemented in a different way, for example as RTOS task. But let's keep it baremetal for a while because typically (but not always) a Cyphal/DroneCAN application is simple and resource limited.
 
 An example of modules for a minimal CAN-PWM application is shown below:
 
@@ -109,13 +109,13 @@ cd mini_v2_node
 git submodule update --init --recursive
 ```
 
-**4.2. Build the project and upload the firmware**
+**4.2. Build the project and run the firmware**
 
 ```bash
 make sitl_dronecan run
 ```
 
-**4.3. Setup the environment and run gui_tool**
+**4.3. Run gui_tool**
 
 ```bash
 dronecan_gui_tool
@@ -170,7 +170,7 @@ git submodule update --init --recursive
 
 ## 6.2. (optional) Modify the repo
 
-1. Remove everything related to Cyphal:
+1. Optionally remove everything related to Cyphal:
 
 ```bash
 rm .github/workflows/cyphal.yml
@@ -178,13 +178,7 @@ rm -rf Src/cyphal_application
 git rm Libs/Cyphal
 ```
 
-2. Add dronecan_application submodule:
-
-```bash
-git submodule add -f git@github.com:PonomarevDA/dronecan_application.git Libs/Dronecan
-```
-
-3. Update README.md with description of your application
+2. Update README.md with description of your application
 
 ## 6.3. Modify periphery config
 
