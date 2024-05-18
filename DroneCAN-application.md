@@ -1,5 +1,3 @@
-> The DroneCAN application depends on private repositories! It is not ready for use yet!
-
 # 1. Hardware requirements
 
 The following hardware are required:
