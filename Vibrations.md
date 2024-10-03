@@ -32,19 +32,23 @@ The publishing frequency should be defined by a parameter `imu.pub_rate` from 0 
 
 The simplest thing is to use a raw imu measurements.
 
-<img src="assets/raw_imu_gui_tool.png" alt="drawing" width="500">
+<img src="assets/raw_imu_gui_tool.png" alt="drawing" width="900">
 
 **2. Vibrations level measurement**
 
-Vibratuion metric is calculated as norm of difference beetween norm of measurements processed in moving average filter.
+Vibrations metric is calculated as norm of difference beetween norm of measurements processed in moving average filter.
 
 | How it is implemented in PX4 | How it can be analysed with gui_tool |
 |-|-|
-| <img src="assets/vibrations_px4.png" alt="drawing" width="310"> | <img src="assets/vibrations_gui_tool.png" alt="drawing" width="390"> |
+| <img src="assets/vibrations_px4.png" alt="drawing" width="390"> | <img src="assets/vibrations_gui_tool.png" alt="drawing" width="510"> |
 
 **3. Dominant frequency and magnitude measurement**
 
-Dominant frequency and here magnitude is calculated with FFT algorithm.
+The dominant frequency and the magnitude are calculated with FFT algorithm.
+
+| PX4 flight review provides </br> Acceleration Power Spectral Density | We provide only a dominant frequency and a magnitude |
+|-|-|
+| <img src="assets/acceleration_power_spectral_density_px4.png" alt="drawing" width="390"> | ... |
 
 > in process
 
