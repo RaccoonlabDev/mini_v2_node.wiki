@@ -23,8 +23,8 @@ The publishing frequency should be defined by a parameter `imu.pub_rate` from 0 
 
 | # | Param             | Values   | Meaning |
 | - | ----------------- | -------- | ------- |
-| 1 | imu.enable        | [0; 1]   | If this parameter is disabled, do not consume cpu time for the imu module. |
-| 2 | imu.pub_frequency | [0; 400] | Limit publishing rate with this parameter. If 0, then do not publish at all. |
+| 1 | imu.mode          | [0; 4]   | Choose the mode of the module </br> 0 - disable the module, do not consume cpu time at all, supress all module related warnings </br> 1 - enable the module and simple RawImu publishing </br> 2 - add vibrations level estimation </br> 3 - run FFT based on accel data </br> 4 - run FFT based on gyro data </br> By default, the imu module should is disabled. </br> No matter what is the value of this parameter, a module should try to initialize mpu9250 at the initialization step. |
+| 2 | imu.pub_frequency | [0; 400] | This parameter limits the publishing rate (it doesn't affect on the measurement or FFT algorithm). </br> 0 - disable the RawImu publishing, </br> [1;400] - enable RawImu publishing with the given rate. </br> By default, let's publish with 1 Hz by default. |
 
 ## 3. USE CASES
 
